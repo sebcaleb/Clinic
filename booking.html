@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book an Appointment — Hope Clinic Ltd</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --primary:#2f6fed;
+      --primary-dark:#1f5fdb;
+      --bg:#e9edf3;
+      --card:#ffffff;
+      --text:#1a1a2e;
+      --text-muted:#5a6072;
+      --border:#d7dce6;
+      --success:#2a8f4a;
+      --error:#d8000c;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'DM Sans',Arial,sans-serif;
+      background:var(--bg);
+      min-height:100vh;
+      padding:40px 20px;
+    }
+    .topbar{
+      max-width:640px;
+      margin:0 auto 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .topbar a{
+      color:var(--primary);
+      text-decoration:none;
+      font-weight:500;
+      font-size:14px;
+    }
+    .card{
+      background:var(--card);
+      max-width:640px;
+      margin:0 auto;
+      border-radius:14px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);
+      padding:44px 40px;
+    }
+    h1{
+      font-family:'Playfair Display',serif;
+      font-size:30px;
+      color:var(--text);
+      margin-bottom:8px;
+      text-align:center;
+    }
+    .sub{
+      text-align:center;
+      color:var(--text-muted);
+      font-size:14px;
+      margin-bottom:32px;
+    }
+    .row{display:flex;gap:16px;flex-wrap:wrap;}
+    .row .field{flex:1;min-width:220px;}
+    .field{margin-bottom:18px;}
+    label{
+      display:block;
+      font-size:14px;
+      color:var(--text-muted);
+      margin-bottom:6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:12px 14px;
+      font-size:15px;
+      font-family:inherit;
+      border:1px solid var(--border);
+      border-radius:8px;
+      outline:none;
+      transition:border-color .15s ease;
+      background:#fff;
+      color:var(--text);
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color:var(--primary);
+    }
+    textarea{resize:vertical;min-height:80px;}
+    button{
+      width:100%;
+      padding:14px;
+      background:var(--primary);
+      color:#fff;
+      font-size:16px;
+      font-weight:600;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      margin-top:8px;
+      transition:background-color .15s ease;
+    }
+    button:hover{background:var(--primary-dark);}
+    .msg{
+      margin-top:16px;
+      font-size:14px;
+      text-align:center;
+      display:none;
+    }
+    .msg.success{color:var(--success);display:block;}
+    .msg.error{color:var(--error);display:block;}
+    .confirm-box{
+      display:none;
+      margin-top:24px;
+      background:#eef4ff;
+      border-radius:10px;
+      padding:20px 22px;
+      font-size:14px;
+      color:var(--text);
+      line-height:1.8;
+    }
+    .confirm-box strong{color:var(--primary);}
+    .hint{
+      font-size:12px;
+      color:var(--text-muted);
+      margin-top:4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="index.html">&larr; Back to Home</a>
+    <a href="staff login.html">Staff Login</a>
+  </div>
+
+  <div class="card">
+    <h1>Book an Appointment</h1>
+    <p class="sub">Fill in your details and we'll get you scheduled with the right department.</p>
+
+    <form id="bookingForm">
+      <div class="row">
+        <div class="field">
+          <label for="patient">Full Name</label>
+          <input type="text" id="patient" required placeholder="e.g. Alice Smith">
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" required placeholder="e.g. 0788 123 456">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="date">Preferred Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="field">
+          <label for="time">Preferred Time</label>
+          <input type="time" id="time" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="service">Service Needed</label>
+        <select id="service" required>
+          <option value="" disabled selected>Select a service</option>
+          <option value="General Medicine">General Medicine</option>
+          <option value="Pediatrics">Pediatrics</option>
+          <option value="General Surgery">General Surgery</option>
+          <option value="Dental Services">Dental Services</option>
+          <option value="Physiotherapy">Physiotherapy</option>
+          <option value="Maternity Care">Maternity Care</option>
+          <option value="Vaccination">Vaccination</option>
+          <option value="Registration / General Inquiry">Registration / General Inquiry</option>
+        </select>
+        <p class="hint">We'll automatically route your booking to the right staff member.</p>
+      </div>
+
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" placeholder="Anything the staff should know before your visit"></textarea>
+      </div>
+
+      <button type="submit">Confirm Booking</button>
+      <p id="msg" class="msg"></p>
+    </form>
+
+    <div id="confirmBox" class="confirm-box">
+      <strong>Booking received!</strong><br>
+      Name: <span id="cName"></span><br>
+      Date &amp; Time: <span id="cWhen"></span><br>
+      Service: <span id="cService"></span><br>
+      Assigned to: <span id="cAssigned"></span><br><br>
+      Please arrive 20 minutes early. You'll be contacted if any changes are needed.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hopeClinicBookings';
+
+    // Maps each service to the staff role responsible for it
+    const serviceAssignment = {
+      'General Medicine': 'doctor',
+      'Pediatrics': 'doctor',
+      'General Surgery': 'doctor',
+      'Dental Services': 'doctor',
+      'Physiotherapy': 'nurse',
+      'Maternity Care': 'nurse',
+      'Vaccination': 'nurse',
+      'Registration / General Inquiry': 'reception'
+    };
+
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBookings(bookings) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const patient = document.getElementById('patient').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const service = document.getElementById('service').value;
+      const notes = document.getElementById('notes').value.trim();
+      const msg = document.getElementById('msg');
+
+      if (!patient || !phone || !date || !time || !service) {
+        msg.className = 'msg error';
+        msg.textContent = 'Please fill in all required fields.';
+        return;
+      }
+
+      const assigned = serviceAssignment[service] || 'reception';
+
+      const booking = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        patient,
+        phone,
+        date,
+        time,
+        service,
+        notes,
+        assigned,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      const bookings = loadBookings();
+      bookings.push(booking);
+      saveBookings(bookings);
+
+      msg.className = 'msg success';
+      msg.textContent = 'Your appointment has been booked!';
+
+      document.getElementById('cName').textContent = patient;
+      document.getElementById('cWhen').textContent = date + ' at ' + time;
+      document.getElementById('cService').textContent = service;
+      document.getElementById('cAssigned').textContent = assigned.charAt(0).toUpperCase() + assigned.slice(1);
+      document.getElementById('confirmBox').style.display = 'block';
+
+      document.getElementById('bookingForm').reset();
+    });
+  </script>
+
+</body>
+</html>

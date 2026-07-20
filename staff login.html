@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="staff login.css">
+</head>
+
+<body>
+  <div class="login-box">
+    <h1>Staff Login</h1>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign In</button>
+      <p id="message" class="message"></p>
+    </form>
+
+    <button type="button" id="showSignupBtn" class="toggle-link">New staff member? Request an account</button>
+
+    <form id="signupForm">
+      <label for="newUsername">Choose a username</label>
+      <input type="text" id="newUsername" required>
+
+      <label for="newPassword">Choose a password</label>
+      <input type="password" id="newPassword" required>
+
+      <label for="newRole">Department / Role</label>
+      <select id="newRole" required>
+        <option value="" disabled selected>Select a role</option>
+        <option value="reception">Reception</option>
+        <option value="nurse">Nurse</option>
+        <option value="doctor">Doctor</option>
+        <option value="doctor_chief">Doctor in Chief</option>
+      </select>
+
+      <button type="submit">Submit for Admin Approval</button>
+      <p id="signupMessage" class="message"></p>
+    </form>
+
+    <div class="staff-list">
+      <h2>Staff Personnel Credentials</h2>
+      <ul>
+        <li>reception - reception123</li>
+        <li>nurse - nurse2024</li>
+        <li>doctor - doctor123</li>
+        <li>doctorchief - chief789</li>
+        <li>admin - admin456</li>
+      </ul>
+    </div>
+
+    <div id="bookingsSection" class="bookings" style="display:none;">
+
+      <h2 id="bookingsHeading">Bookings</h2>
+      <p id="bookingsInfo"></p>
+      <table id="bookingsTable">
+        <thead>
+          <tr><th>Date &amp; Time</th><th>Patient</th><th>Service</th><th>Assigned To</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <!-- Doctor in Chief: assign tasks / send notes to nurses -->
+      <div id="chiefSection" class="panel-section" style="display:none;">
+        <h2>Assign a Task or Note to a Nurse</h2>
+        <form id="taskForm">
+          <label for="taskNurse">Nurse</label>
+          <select id="taskNurse" required></select>
+
+          <label for="taskType">Type</label>
+          <select id="taskType" required>
+            <option value="task">Task</option>
+            <option value="note">Note / Message</option>
+          </select>
+
+          <label for="taskText">Message</label>
+          <input type="text" id="taskText" placeholder="e.g. Please prep Room 2 for the 10am vaccination" required>
+
+          <button type="submit">Send</button>
+          <p id="taskMessage" class="message"></p>
+        </form>
+
+        <h2>Sent by You</h2>
+        <div id="chiefSentList"></div>
+      </div>
+
+      <!-- Nurse: view tasks / notes sent to them -->
+      <div id="nurseTasksSection" class="panel-section" style="display:none;">
+        <h2>Tasks &amp; Notes From Doctor in Chief</h2>
+        <div id="nurseTasksList"></div>
+      </div>
+
+      <!-- Admin: pending staff account approvals -->
+      <div id="pendingSection" class="panel-section" style="display:none;">
+        <h2>Pending Staff Account Requests</h2>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- Admin: oversight of all nurse tasks/notes -->
+      <div id="adminTasksSection" class="panel-section" style="display:none;">
+        <h2>All Nurse Tasks &amp; Notes</h2>
+        <div id="adminTasksList"></div>
+      </div>
+
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Roles ----------
+    // doctor_chief sits above doctor: oversees all nurse bookings and can
+    // assign tasks / send notes to individual nurse accounts.
+    const roleLabels = {
+      reception: 'Reception',
+      nurse: 'Nurse',
+      doctor: 'Doctor',
+      doctor_chief: 'Doctor in Chief',
+      admin: 'Admin'
+    };
+
+    const defaultAccounts = {
+      reception:   { password: 'reception123', role: 'reception' },
+      nurse:       { password: 'nurse2024',    role: 'nurse' },
+      doctor:      { password: 'doctor123',    role: 'doctor' },
+      doctorchief: { password: 'chief789',     role: 'doctor_chief' },
+      admin:       { password: 'admin456',     role: 'admin' }
+    };
+
+    const ACCOUNTS_KEY = 'hopeClinicStaffAccounts';
+    const PENDING_KEY  = 'hopeClinicPendingStaff';
+    const BOOKINGS_KEY = 'hopeClinicBookings';
+    const TASKS_KEY    = 'hopeClinicNurseTasks';
+
+    let currentUser = null;
+    let currentRole = null;
+
+    // ---------- Account helpers ----------
+
+    function loadApprovedAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; }
+      catch (e) { return {}; }
+    }
+    function saveApprovedAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+    function getAllAccounts() {
+      return Object.assign({}, defaultAccounts, loadApprovedAccounts());
+    }
+    function getNurseUsernames() {
+      const accounts = getAllAccounts();
+      return Object.keys(accounts).filter(u => accounts[u].role === 'nurse');
+    }
+    function loadPendingRequests() {
+      try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; }
+      catch (e) { return []; }
+    }
+    function savePendingRequests(list) {
+      localStorage.setItem(PENDING_KEY, JSON.stringify(list));
+    }
+    function usernameTaken(username) {
+      const accounts = getAllAccounts();
+      const pending = loadPendingRequests();
+      return Boolean(accounts[username]) || pending.some(p => p.username === username);
+    }
+
+    // ---------- Sign up ----------
+
+    const showSignupBtn = document.getElementById('showSignupBtn');
+    const signupForm = document.getElementById('signupForm');
+
+    showSignupBtn.addEventListener('click', function () {
+      const visible = signupForm.style.display === 'block';
+      signupForm.style.display = visible ? 'none' : 'block';
+      showSignupBtn.textContent = visible ? 'New staff member? Request an account' : 'Hide account request form';
+    });
+
+    signupForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value;
+      const role = document.getElementById('newRole').value;
+      const msg = document.getElementById('signupMessage');
+
+      if (!username || !password || !role) {
+        msg.style.color = '#d8000c';
+        msg.textContent = 'Please fill in all fields.';
+        return;
+      }
+      if (usernameTaken(username)) {
+        msg.style.color = '#d8000c';
+        msg.textContent = 'That username is already taken or pending approval.';
+        return;
+      }
+
+      const pending = loadPendingRequests();
+      pending.push({ username, password, role, requestedAt: new Date().toISOString() });
+      savePendingRequests(pending);
+
+      msg.style.color = '#2a8f4a';
+      msg.textContent = 'Request submitted. An admin must approve your account before you can sign in.';
+      signupForm.reset();
+    });
+
+    // ---------- Login ----------
+
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const message = document.getElementById('message');
+      const accounts = getAllAccounts();
+      const account = accounts[username];
+
+      if (account && account.password === password) {
+        message.style.color = '#2a8f4a';
+        message.textContent = 'Login successful. Welcome, ' + username + '.';
+        currentUser = username;
+        currentRole = account.role;
+        openDashboard(username, account.role);
+      } else if (loadPendingRequests().some(p => p.username === username)) {
+        message.style.color = '#d8000c';
+        message.textContent = 'Your account is still awaiting admin approval.';
+      } else {
+        message.style.color = '#d8000c';
+        message.textContent = 'Invalid username or password. Please try again.';
+      }
+    });
+
+    // ---------- Bookings ----------
+
+    const sampleBookings = [
+      {id: 'sample-1', date: '', time: '09:00', patient: 'Alice Smith', phone: '-', service: 'General Medicine', assigned: 'doctor', status: 'pending', notes: ''},
+      {id: 'sample-2', date: '', time: '09:30', patient: 'Bob Jones', phone: '-', service: 'Vaccination', assigned: 'nurse', status: 'pending', notes: ''},
+      {id: 'sample-3', date: '', time: '10:00', patient: 'Carol White', phone: '-', service: 'General Medicine', assigned: 'doctor', status: 'pending', notes: ''},
+      {id: 'sample-4', date: '', time: '11:00', patient: 'Dan Brown', phone: '-', service: 'Registration / General Inquiry', assigned: 'reception', status: 'pending', notes: ''}
+    ];
+
+    function loadBookings() {
+      let stored = [];
+      try { stored = JSON.parse(localStorage.getItem(BOOKINGS_KEY)) || []; }
+      catch (e) { stored = []; }
+      return stored.slice().reverse().concat(sampleBookings);
+    }
+
+    function saveBookingStatus(id, status) {
+      if (String(id).startsWith('sample-')) return;
+      let stored = [];
+      try { stored = JSON.parse(localStorage.getItem(BOOKINGS_KEY)) || []; }
+      catch (e) { stored = []; }
+      const target = stored.find(b => b.id === id);
+      if (target) {
+        target.status = status;
+        localStorage.setItem(BOOKINGS_KEY, JSON.stringify(stored));
+      }
+    }
+
+    function renderBookings(filterFn) {
+      const bookings = loadBookings();
+      const tbody = document.querySelector('#bookingsTable tbody');
+      tbody.innerHTML = '';
+      const rows = bookings.filter(filterFn);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">No bookings available.</td></tr>';
+        return;
+      }
+
+      rows.forEach(b => {
+        const tr = document.createElement('tr');
+        const dateLabel = b.date ? b.date : '(sample)';
+        tr.innerHTML = `
+          <td>${dateLabel} ${b.time}</td>
+          <td>${b.patient}</td>
+          <td>${b.service}</td>
+          <td>${roleLabels[b.assigned] || b.assigned}</td>
+          <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+          <td class="action-cell"></td>`;
+        const actionCell = tr.querySelector('.action-cell');
+        const isSample = String(b.id).startsWith('sample-');
+
+        if (!isSample) {
+          if (b.status !== 'completed') {
+            const doneBtn = document.createElement('button');
+            doneBtn.textContent = 'Mark Completed';
+            doneBtn.className = 'complete-btn';
+            doneBtn.addEventListener('click', function () {
+              saveBookingStatus(b.id, 'completed');
+              refreshCurrentView();
+            });
+            actionCell.appendChild(doneBtn);
+          }
+          if (b.status !== 'delayed') {
+            const delayBtn = document.createElement('button');
+            delayBtn.textContent = 'Mark Delayed';
+            delayBtn.className = 'delay-btn';
+            delayBtn.addEventListener('click', function () {
+              saveBookingStatus(b.id, 'delayed');
+              refreshCurrentView();
+            });
+            actionCell.appendChild(delayBtn);
+          }
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Re-renders whatever the currently logged-in user should see, after any change
+    function refreshCurrentView() {
+      if (!currentRole) return;
+      renderBookingsForRole(currentRole);
+      if (currentRole === 'doctor_chief') renderChiefSentList();
+      if (currentRole === 'nurse') renderNurseTasks();
+      if (currentRole === 'admin') { renderPendingRequests(); renderAdminTasks(); }
+    }
+
+    function renderBookingsForRole(role) {
+      const info = document.getElementById('bookingsInfo');
+      const heading = document.getElementById('bookingsHeading');
+
+      if (role === 'reception' || role === 'admin') {
+        heading.textContent = 'All Bookings';
+        info.textContent = 'You can view and update all bookings.';
+        renderBookings(() => true);
+      } else if (role === 'doctor_chief') {
+        heading.textContent = "Nurses' Bookings";
+        info.textContent = 'Viewing bookings assigned to all nurses.';
+        renderBookings(b => b.assigned === 'nurse');
+      } else {
+        heading.textContent = 'Your Bookings';
+        info.textContent = 'Bookings assigned to: ' + (roleLabels[role] || role);
+        renderBookings(b => b.assigned === role);
+      }
+    }
+
+    // ---------- Nurse tasks / notes (sent by Doctor in Chief) ----------
+
+    function loadTasks() {
+      try { return JSON.parse(localStorage.getItem(TASKS_KEY)) || []; }
+      catch (e) { return []; }
+    }
+    function saveTasks(list) {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(list));
+    }
+    function deleteTask(id) {
+      const tasks = loadTasks().filter(t => t.id !== id);
+      saveTasks(tasks);
+      renderChiefSentList();
+    }
+
+    function populateNurseDropdown() {
+      const select = document.getElementById('taskNurse');
+      const nurses = getNurseUsernames();
+      select.innerHTML = '';
+      if (nurses.length === 0) {
+        select.innerHTML = '<option value="" disabled selected>No nurse accounts yet</option>';
+        return;
+      }
+      nurses.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = n;
+        select.appendChild(opt);
+      });
+    }
+
+    document.getElementById('taskForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nurse = document.getElementById('taskNurse').value;
+      const type = document.getElementById('taskType').value;
+      const text = document.getElementById('taskText').value.trim();
+      const msg = document.getElementById('taskMessage');
+
+      if (!nurse || !text) {
+        msg.style.color = '#d8000c';
+        msg.textContent = 'Please choose a nurse and enter a message.';
+        return;
+      }
+
+      const tasks = loadTasks();
+      tasks.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        nurse,
+        from: currentUser,
+        type,
+        text,
+        status: type === 'task' ? 'pending' : null,
+        createdAt: new Date().toISOString()
+      });
+      saveTasks(tasks);
+
+      msg.style.color = '#2a8f4a';
+      msg.textContent = (type === 'task' ? 'Task' : 'Note') + ' sent to ' + nurse + '.';
+      document.getElementById('taskText').value = '';
+      renderChiefSentList();
+    });
+
+    function renderChiefSentList() {
+      const container = document.getElementById('chiefSentList');
+      const tasks = loadTasks().filter(t => t.from === currentUser).slice().reverse();
+      container.innerHTML = '';
+      if (tasks.length === 0) {
+        container.innerHTML = '<p class="empty-note">You haven\'t sent anything yet.</p>';
+        return;
+      }
+      tasks.forEach(t => container.appendChild(buildTaskCard(t, false, true)));
+    }
+
+    function renderNurseTasks() {
+      const container = document.getElementById('nurseTasksList');
+      const tasks = loadTasks().filter(t => t.nurse === currentUser).slice().reverse();
+      container.innerHTML = '';
+      if (tasks.length === 0) {
+        container.innerHTML = '<p class="empty-note">No tasks or notes yet.</p>';
+        return;
+      }
+      tasks.forEach(t => container.appendChild(buildTaskCard(t, true)));
+    }
+
+    function renderAdminTasks() {
+      const container = document.getElementById('adminTasksList');
+      const tasks = loadTasks().slice().reverse();
+      container.innerHTML = '';
+      if (tasks.length === 0) {
+        container.innerHTML = '<p class="empty-note">No nurse tasks or notes yet.</p>';
+        return;
+      }
+      tasks.forEach(t => container.appendChild(buildTaskCard(t, false)));
+    }
+
+    function buildTaskCard(t, allowComplete, allowDelete) {
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      const when = new Date(t.createdAt).toLocaleString();
+      const typeLabel = t.type === 'task' ? 'Task' : 'Note';
+
+      card.innerHTML = `
+        <div class="task-card-head">
+          <span class="task-type task-type-${t.type}">${typeLabel}</span>
+          <span class="task-meta">To: <strong>${t.nurse}</strong> &middot; From: ${t.from} &middot; ${when}</span>
+        </div>
+        <p class="task-text">${t.text}</p>`;
+
+      if (t.type === 'task') {
+        const statusEl = document.createElement('span');
+        statusEl.className = 'status-badge status-' + t.status;
+        statusEl.textContent = t.status;
+        card.appendChild(statusEl);
+
+        if (allowComplete && t.status !== 'completed') {
+          const btn = document.createElement('button');
+          btn.textContent = 'Mark Completed';
+          btn.className = 'complete-btn';
+          btn.addEventListener('click', function () {
+            const tasks = loadTasks();
+            const target = tasks.find(x => x.id === t.id);
+            if (target) { target.status = 'completed'; saveTasks(tasks); }
+            renderNurseTasks();
+          });
+          card.appendChild(btn);
+        }
+
+        if (allowDelete && t.status === 'completed') {
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'Remove';
+          delBtn.className = 'delete-task-btn';
+          delBtn.addEventListener('click', function () {
+            deleteTask(t.id);
+          });
+          card.appendChild(delBtn);
+        }
+      }
+      return card;
+    }
+
+    // ---------- Admin: approve / reject pending accounts ----------
+
+    function renderPendingRequests() {
+      const list = document.getElementById('pendingList');
+      const pending = loadPendingRequests();
+      list.innerHTML = '';
+
+      if (pending.length === 0) {
+        list.innerHTML = '<p class="pending-list-empty">No pending requests.</p>';
+        return;
+      }
+
+      pending.forEach(req => {
+        const requestedDate = req.requestedAt ? new Date(req.requestedAt).toLocaleString() : '';
+        const roleLabel = roleLabels[req.role] || req.role;
+        const row = document.createElement('div');
+        row.className = 'pending-row';
+        row.innerHTML = `
+          <span class="req-info">
+            <strong>${req.username}</strong> requesting role: ${roleLabel}
+            <span class="req-meta">Requested ${requestedDate}</span>
+          </span>
+          <span class="actions"></span>`;
+        const actions = row.querySelector('.actions');
+
+        const approveBtn = document.createElement('button');
+        approveBtn.textContent = 'Approve';
+        approveBtn.className = 'approve-btn';
+        approveBtn.addEventListener('click', function () { approveRequest(req.username); });
+
+        const rejectBtn = document.createElement('button');
+        rejectBtn.textContent = 'Reject';
+        rejectBtn.className = 'reject-btn';
+        rejectBtn.addEventListener('click', function () { rejectRequest(req.username); });
+
+        actions.appendChild(approveBtn);
+        actions.appendChild(rejectBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function approveRequest(username) {
+      const pending = loadPendingRequests();
+      const req = pending.find(p => p.username === username);
+      if (!req) return;
+
+      const accounts = loadApprovedAccounts();
+      accounts[username] = { password: req.password, role: req.role };
+      saveApprovedAccounts(accounts);
+
+      savePendingRequests(pending.filter(p => p.username !== username));
+      renderPendingRequests();
+    }
+
+    function rejectRequest(username) {
+      const pending = loadPendingRequests();
+      savePendingRequests(pending.filter(p => p.username !== username));
+      renderPendingRequests();
+    }
+
+    // ---------- Dashboard open/close per role ----------
+
+    function openDashboard(username, role) {
+      document.querySelector('.staff-list').style.display = 'none';
+      signupForm.style.display = 'none';
+      showSignupBtn.style.display = 'none';
+      document.getElementById('bookingsSection').style.display = 'block';
+
+      renderBookingsForRole(role);
+
+      const chiefSection = document.getElementById('chiefSection');
+      const nurseSection = document.getElementById('nurseTasksSection');
+      const pendingSection = document.getElementById('pendingSection');
+      const adminTasksSection = document.getElementById('adminTasksSection');
+
+      chiefSection.style.display = role === 'doctor_chief' ? 'block' : 'none';
+      nurseSection.style.display = role === 'nurse' ? 'block' : 'none';
+      pendingSection.style.display = role === 'admin' ? 'block' : 'none';
+      adminTasksSection.style.display = role === 'admin' ? 'block' : 'none';
+
+      if (role === 'doctor_chief') {
+        populateNurseDropdown();
+        renderChiefSentList();
+      }
+      if (role === 'nurse') renderNurseTasks();
+      if (role === 'admin') { renderPendingRequests(); renderAdminTasks(); }
+    }
+
+    // ---------- Logout ----------
+
+    document.getElementById('logoutBtn').addEventListener('click', function(){
+      document.querySelector('.staff-list').style.display = '';
+      showSignupBtn.style.display = '';
+      document.getElementById('bookingsSection').style.display = 'none';
+      ['chiefSection','nurseTasksSection','pendingSection','adminTasksSection'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById('message').textContent = '';
+      document.getElementById('loginForm').reset();
+      currentUser = null;
+      currentRole = null;
+    });
+  </script>
+</body>
+</html>

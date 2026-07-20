@@ -1,0 +1,438 @@
+:root {
+    --primary: #2f6fed;
+    --primary-dark: #1f5fdb;
+    --bg: #e9edf3;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #5a6072;
+    --border: #d7dce6;
+    --success: #2a8f4a;
+    --error: #d8000c;
+    --panel: #eef4ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    background-color: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 20px;
+    color: var(--text);
+}
+
+.login-box {
+    background-color: var(--card);
+    padding: 44px 40px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 560px;
+}
+
+.login-box h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    margin-bottom: 28px;
+    font-size: 30px;
+    text-align: center;
+    color: var(--text);
+}
+
+.login-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 14px;
+}
+
+.login-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.login-box input,
+.login-box select {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.login-box input:focus,
+.login-box select:focus {
+    border-color: var(--primary);
+}
+
+.login-box button {
+    width: 100%;
+    padding: 13px;
+    background-color: var(--primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.login-box button:hover {
+    background-color: var(--primary-dark);
+}
+
+.message {
+    margin-top: 14px;
+    font-size: 14px;
+    text-align: center;
+    min-height: 18px;
+}
+
+/* Toggle link for account request */
+.toggle-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+}
+
+.toggle-link:hover {
+    color: var(--primary-dark);
+}
+
+/* Signup form */
+#signupForm {
+    display: none;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+/* Staff credentials sample panel */
+.staff-list {
+    margin-top: 28px;
+    padding: 20px 22px;
+    background-color: var(--panel);
+    border-radius: 10px;
+}
+
+.staff-list h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.staff-list ul {
+    list-style: none;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.9;
+}
+
+/* Bookings */
+.bookings {
+    margin-top: 8px;
+}
+
+.bookings h2 {
+    margin-top: 24px;
+}
+
+.bookings p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+#bookingsTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+#bookingsTable thead th {
+    background-color: var(--panel);
+    color: var(--text);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+
+#bookingsTable tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+#bookingsTable tbody tr:hover {
+    background-color: #f7f9fc;
+}
+
+#bookingsTable button {
+    width: auto;
+    font-size: 12px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+    margin-right: 6px;
+    margin-top: 4px;
+}
+
+.complete-btn {
+    background-color: var(--success);
+}
+
+.complete-btn:hover {
+    background-color: #237a3c;
+}
+
+.delay-btn {
+    background-color: #e08a1f;
+}
+
+.delay-btn:hover {
+    background-color: #c4750f;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status-pending {
+    background-color: #fff2d9;
+    color: #9a6400;
+}
+
+.status-completed {
+    background-color: #e2f6e8;
+    color: var(--success);
+}
+
+.status-delayed {
+    background-color: #fde3e0;
+    color: #b3401d;
+}
+
+/* Shared panel sections: chief tools, nurse tasks, admin oversight */
+.panel-section {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.panel-section label {
+    display: block;
+    margin-top: 12px;
+}
+
+.panel-section select,
+.panel-section input {
+    width: 100%;
+    padding: 11px 13px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.panel-section button[type="submit"] {
+    margin-top: 14px;
+    width: auto;
+    padding: 10px 20px;
+}
+
+.empty-note {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.task-card {
+    background-color: var(--panel);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.task-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.task-type {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.task-type-task {
+    background-color: #dde8ff;
+    color: var(--primary-dark);
+}
+
+.task-type-note {
+    background-color: #ece4fb;
+    color: #5d27e7;
+}
+
+.task-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.task-text {
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.task-card .status-badge {
+    margin-right: 8px;
+}
+
+.task-card button {
+    width: auto;
+    font-size: 12px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+    margin-right: 6px;
+    margin-top: 8px;
+}
+
+.delete-task-btn {
+    background-color: var(--text-muted);
+}
+
+.delete-task-btn:hover {
+    background-color: #40465a;
+}
+
+/* Pending staff account requests (admin only) */
+.pending-section {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.pending-list-empty {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.pending-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background-color: var(--panel);
+    border-radius: 8px;
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+.pending-row .req-info strong {
+    color: var(--text);
+}
+
+.pending-row .req-meta {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.pending-row .actions {
+    display: flex;
+    gap: 8px;
+}
+
+.pending-row .actions button {
+    width: auto;
+    font-size: 12px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+}
+
+.approve-btn {
+    background-color: var(--success);
+}
+
+.approve-btn:hover {
+    background-color: #237a3c;
+}
+
+.reject-btn {
+    background-color: var(--error);
+}
+
+.reject-btn:hover {
+    background-color: #a90009;
+}
+
+/* Logout button sits apart from the primary blue actions */
+#logoutBtn {
+    margin-top: 20px;
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+#logoutBtn:hover {
+    background-color: #f2f4f8;
+    color: var(--text);
+}
+
+@media (max-width: 480px) {
+    .login-box {
+        padding: 32px 22px;
+    }
+    #bookingsTable {
+        font-size: 12px;
+    }
+}
